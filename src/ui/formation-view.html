@@ -179,7 +179,8 @@
                 <button type="button" class="roster__toggle" (click)="cycle(entry.defId)">
                   <!--
                     The accessible name spells out both the action and who it applies to, because
-                    the visible label alone ("To back") repeats down the whole list.
+                    the visible label alone ("To back") repeats down the whole list — and contains
+                    that label word for word, so voice control still matches on what is shown.
                   -->
                   <span class="visually-hidden">{{ action.description }}</span>
                   <span aria-hidden="true">{{ action.label }}</span>

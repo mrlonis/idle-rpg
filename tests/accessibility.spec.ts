@@ -472,12 +472,8 @@ test.describe('Accessibility', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Campaign' })).toBeVisible();
     // Both states of the control: a slot offering to move somebody who is standing, and a pool row
     // offering to place somebody who is not.
-    await expect(
-      page.getByRole('button', { name: /^Move .* to the back row/ }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: /^Place .* in the back row/ }).first(),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Move .* to back row/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Add .* to back row/ }).first()).toBeVisible();
 
     await scan(page, testInfo, 'formation-editor');
   });
