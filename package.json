@@ -31,6 +31,16 @@
     "test:unit": "ng test --no-watch",
     "watch": "ng build --watch --configuration development"
   },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.2": true,
+    "fsevents@2.3.3": true,
+    "lmdb@3.5.9": true,
+    "msgpackr-extract@3.0.7": true,
+    "sharp@0.32.6": true,
+    "unrs-resolver@1.12.2": true
+  },
   "lint-staged": {
     ".vscode/settings.json": [
       "sort-json --indent 2 --depth 4",
@@ -89,7 +99,7 @@
     "eslint-plugin-playwright": "^2",
     "eslint-plugin-prettier": "^5",
     "husky": "^9",
-    "jsdom": "^30",
+    "jsdom": "^31",
     "lint-staged": "^17",
     "ng-lint-staged": "^12",
     "prettier": "^3",
@@ -100,15 +110,5 @@
     "typescript-eslint": "^8",
     "vitest": "^4"
   },
-  "packageManager": "npm@11.17.0",
-  "allowScripts": {
-    "@parcel/watcher@2.6.0": true,
-    "fsevents@2.3.2": true,
-    "fsevents@2.3.3": true,
-    "msgpackr-extract@3.0.4": true,
-    "unrs-resolver@1.12.2": true,
-    "sharp@0.32.6": true,
-    "lmdb@3.5.6": true,
-    "esbuild@0.28.2": true
-  }
+  "packageManager": "npm@11.17.0"
 }
