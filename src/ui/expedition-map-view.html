@@ -39,7 +39,9 @@
   <!--
     The budget, always on screen while an attempt runs. A real progressbar for the same reason the
     party bars are: the budget is the whole puzzle, and a bar that only existed as a coloured div
-    would be invisible to a screen reader.
+    would be invisible to a screen reader. A progressbar needs a name of its own as well as a value
+    (AXE: `aria-progressbar-name`) — the section's heading is not inherited — so it borrows the
+    heading's.
   -->
   @if (run() !== null && map(); as theMap) {
     <section class="budget" aria-labelledby="budget-label">
@@ -47,6 +49,7 @@
       <div
         class="budget__bar"
         role="progressbar"
+        aria-labelledby="budget-label"
         [attr.aria-valuenow]="staminaLeft()"
         [attr.aria-valuemin]="0"
         [attr.aria-valuemax]="theMap.stamina"
@@ -90,8 +93,16 @@
                   @if (tile.camp?.cleared) {
                     <span class="tile__glyph" aria-hidden="true">✓</span>
                   } @else {
+                    <!--
+                      `&ngsp;` is not decoration: Angular strips whitespace between elements, and
+                      without it the tile's visible text is the single word "A2", which no
+                      accessible name can contain. The cost is positioned absolutely, so the space
+                      draws nothing.
+                    -->
                     <span class="tile__cell" aria-hidden="true">{{ tile.cell.toUpperCase() }}</span>
-                    <span class="tile__cost" aria-hidden="true">{{ tile.camp?.stamina }}</span>
+                    &ngsp;<span class="tile__cost" aria-hidden="true">{{
+                      tile.camp?.stamina
+                    }}</span>
                   }
                 </button>
               }

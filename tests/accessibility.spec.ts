@@ -12,6 +12,7 @@ import {
   ASCENSION_RULES,
   BOUNTIES,
   CHAPTERS,
+  EXPEDITION_MAPS,
   MORTAL_LADDER,
   QUEST_RULES,
   STAGE_REWARDS,
@@ -102,6 +103,39 @@ const descentSave = {
     energy: { bran: 20, mira: 0, rin: 0 },
     cards: [],
     lives: 2,
+  },
+};
+
+/**
+ * An attempt on the first expedition map with its first camp beaten and that camp's card owed.
+ *
+ * The map is a grid of camp buttons whose whole accessible name lives in `aria-label` while the
+ * tile draws a letter and a cost — exactly the pairing `label-content-name-mismatch` exists to
+ * catch — and the beaten camp draws the other state, a glyph. The attempt adds the stamina bar and
+ * a party `progressbar` per member; the owed card adds the offer. Derived from the content rather
+ * than typed, so a re-authored map keeps meaning the same thing here.
+ */
+const EXPEDITION_MAP = EXPEDITION_MAPS[0];
+const [BEATEN_CAMP, OPEN_CAMP] = EXPEDITION_MAP.camps;
+/** How the open camp's tile and detail heading name it: its kind, then the letter drawn on it. */
+const OPEN_CAMP_TITLE = `${OPEN_CAMP.boss ? 'Boss camp' : 'Camp'} ${OPEN_CAMP.cell.toUpperCase()}`;
+const expeditionSave = {
+  ...unlockedSave,
+  formations: {
+    ...unlockedSave.formations,
+    expedition: { front: ['bran', 'mira'], back: ['rin'] },
+  },
+  expedition: {
+    mapId: EXPEDITION_MAP.id,
+    attempt: 1,
+    party: { front: ['bran', 'mira'], back: ['rin'] },
+    health: { bran: 0.42, mira: 1, rin: 0.8 },
+    energy: {},
+    cards: [],
+    camps: [BEATEN_CAMP.cell],
+  },
+  expeditions: {
+    [EXPEDITION_MAP.id]: { camps: [BEATEN_CAMP.cell], chests: [], completed: false, attempts: 1 },
   },
 };
 
@@ -445,6 +479,27 @@ test.describe('Accessibility', () => {
     await expect(page.getByRole('progressbar').first()).toBeVisible();
 
     await scan(page, testInfo, 'descent-choosing');
+  });
+
+  test('an expedition map has no AXE violations mid-attempt', async ({ page }, testInfo) => {
+    // ⚠️ The camp tiles are the reason this scan exists. Each is a button named in `aria-label` while
+    // it draws a letter and a cost, and axe-core 4.14 began enforcing that such a name contain what
+    // is drawn. No other scan renders this screen, which is how the tiles shipped failing it. A camp
+    // is opened as well, so the detail panel under the map is covered too.
+    await seedSave(page, expeditionSave);
+    await page.goto(`/expeditions/${EXPEDITION_MAP.id}`);
+
+    await expect(page.getByRole('heading', { level: 1, name: EXPEDITION_MAP.name })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Take one' })).toBeVisible();
+    await page.getByRole('button', { name: new RegExp(`^${OPEN_CAMP_TITLE}\\b`) }).click();
+    await expect(
+      page.getByRole('heading', {
+        level: 2,
+        name: `${OPEN_CAMP_TITLE} — ${OPEN_CAMP.name}`,
+      }),
+    ).toBeVisible();
+
+    await scan(page, testInfo, 'expedition-map');
   });
 
   test('the formations index has no AXE violations', async ({ page }, testInfo) => {
