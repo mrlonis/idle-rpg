@@ -9,7 +9,6 @@ updates:
     directory: '/'
     schedule:
       interval: 'daily'
-    open-pull-requests-limit: 5
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
@@ -20,15 +19,11 @@ updates:
     groups:
       safe-version-updates:
         applies-to: version-updates
-        patterns:
-          - '*'
         update-types:
-          - 'minor'
           - 'patch'
+          - 'minor'
       safe-security-updates:
         applies-to: security-updates
-        patterns:
-          - '*'
         update-types:
           - 'patch'
           - 'minor'
