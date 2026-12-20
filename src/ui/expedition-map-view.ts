@@ -169,10 +169,16 @@ export class ExpeditionMapView {
           return 'A camp';
         }
         const kind = camp.boss ? 'Boss camp' : 'Camp';
+        const letter = tile.cell.toUpperCase();
         if (camp.cleared) {
-          return `${kind} ${tile.cell.toUpperCase()} — ${camp.name}, cleared`;
+          return `${kind} ${letter} — ${camp.name}, cleared`;
         }
-        return `${kind} ${tile.cell.toUpperCase()} — ${camp.name}, ${camp.stamina} stamina, level ${camp.level}`;
+        // ⚠️ The tile draws its letter and its cost ("A 2"), so the name carries those two words
+        // first and **together** — WCAG 2.5.3, which AXE checks as `label-content-name-mismatch`.
+        // A voice-control user says what they can see, and "Camp A — Mirewatch Pickets, 2 stamina"
+        // splits it. The `&ngsp;` between the two spans in the template is the other half: without
+        // it the visible text reads as the single word "A2".
+        return `${kind} ${letter}, ${camp.stamina} stamina — ${camp.name}, level ${camp.level}`;
       }
       case 'chest': {
         const chest = tile.chest;

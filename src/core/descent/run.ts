@@ -302,7 +302,7 @@ export function isDescentUnlocked(rules: DescentRulesData, chaptersCleared: numb
  */
 export function descentRunFor(state: GameState, day: number): DescentRun | null {
   const run = state.descent;
-  return run !== null && run.day === wholeCount(day) ? run : null;
+  return run?.day === wholeCount(day) ? run : null;
 }
 
 /** Whether a fresh run may be started today. */

@@ -78,6 +78,27 @@ describe('ExpeditionMapView', () => {
     expect(labels.some((entry) => entry.startsWith('Boss camp'))).toBe(true);
   });
 
+  it('carries what each camp tile shows inside its accessible name, word for word', async () => {
+    // WCAG 2.5.3, which AXE checks as `label-content-name-mismatch`: a voice-control user says what
+    // they can see. The tile draws its letter and its cost, so both have to appear in the name, in
+    // that order and adjacent — and as two words, which is what the template's `&ngsp;` is for.
+    const { el } = await render(FORD.id, underway());
+    const words = (text: string | null | undefined): string =>
+      (text ?? '')
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter(Boolean)
+        .join(' ');
+
+    const camps = [...el.querySelectorAll<HTMLButtonElement>('.tile--camp')];
+    expect(camps).toHaveLength(FORD.camps.length);
+    for (const camp of camps) {
+      const shown = words(camp.textContent);
+      expect(shown.split(' ')).toHaveLength(2);
+      expect(` ${words(camp.getAttribute('aria-label'))} `).toContain(` ${shown} `);
+    }
+  });
+
   it('names its own map as the crew editor’s origin, so its back link returns here', async () => {
     // Without `from` the link still works and the editor quietly falls back to the formations
     // index — a screen this trip never visited. The parameter is the half that fails silently,
@@ -98,6 +119,9 @@ describe('ExpeditionMapView', () => {
     const bar = el.querySelector('.budget__bar');
     expect(bar?.getAttribute('role')).toBe('progressbar');
     expect(bar?.getAttribute('aria-valuenow')).toBe(String(FORD.stamina));
+    // A value with no name is announced as an anonymous bar (AXE: `aria-progressbar-name`).
+    const labelledBy = bar?.getAttribute('aria-labelledby') ?? '';
+    expect(el.querySelector(`#${labelledBy}`)?.textContent?.trim()).toBe('Stamina');
   });
 
   it('inspects a camp on tap and fights only from the detail panel', async () => {

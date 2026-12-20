@@ -30,7 +30,13 @@ const FAILURE_MESSAGES: Partial<Record<RosterFailure, string>> = {
 /** What the next tap on a row's control will do. */
 interface PlacementAction {
   readonly label: string;
-  /** Spelled out for assistive technology, because the visible label repeats down the list. */
+  /**
+   * Spelled out for assistive technology, because the visible label repeats down the list.
+   *
+   * ⚠️ It must contain `label` **word for word** — WCAG 2.5.3, which AXE checks as
+   * `label-content-name-mismatch`. A voice-control user says what they can see ("To back"), and
+   * a name that paraphrases it ("…to the back row") gives them nothing to match.
+   */
   readonly description: string;
 }
 
@@ -313,17 +319,17 @@ export class FormationView {
     const row: Row | null = this.formations.placementOf(this.activityId(), defId)?.row ?? null;
     if (row === 'front') {
       return open.back > 0
-        ? { label: 'To back', description: `Move ${name} to the back row` }
-        : { label: 'Remove', description: `Take ${name} out of this crew` };
+        ? { label: 'To back', description: `Move ${name} to back row` }
+        : { label: 'Remove', description: `Remove ${name} from this crew` };
     }
     if (row === 'back') {
-      return { label: 'Remove', description: `Take ${name} out of this crew` };
+      return { label: 'Remove', description: `Remove ${name} from this crew` };
     }
     if (open.front > 0) {
-      return { label: 'To front', description: `Place ${name} in the front row` };
+      return { label: 'To front', description: `Add ${name} to front row` };
     }
     if (open.back > 0) {
-      return { label: 'To back', description: `Place ${name} in the back row` };
+      return { label: 'To back', description: `Add ${name} to back row` };
     }
     return { label: 'Place', description: `Place ${name} — both rows are full` };
   }

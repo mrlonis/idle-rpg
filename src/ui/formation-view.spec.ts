@@ -406,6 +406,78 @@ describe('FormationView', () => {
     });
   });
 
+  describe('every placement control', () => {
+    // WCAG 2.5.3, which AXE checks as `label-content-name-mismatch`: a voice-control user says what
+    // they can see, so the accessible name has to contain the visible label word for word. The e2e
+    // scan only sees whichever states its seeded save happens to render, so every branch of the
+    // next-tap rule is driven here — a slot's `aria-label` and a pool row's hidden text alike.
+    const mira = row({ defId: 'mira', name: 'Mira' });
+    const pool = [{ factionId: 'elf', label: 'Elves', members: [mira], owned: 2 }];
+    const cases: readonly {
+      readonly state: string;
+      readonly placements: FakeFormations['placements'];
+      readonly view: CrewView;
+      readonly labels: readonly string[];
+    }[] = [
+      {
+        state: 'standing in front with room behind, and room in front',
+        placements: { rin: { row: 'front', slot: 1 } },
+        view: crew({ front: [row()], size: 1, open: { front: 1, back: 3 }, eligible: pool }),
+        labels: ['To back', 'To front'],
+      },
+      {
+        state: 'standing in front with the back full',
+        placements: { rin: { row: 'front', slot: 1 } },
+        view: crew({ front: [row()], size: 1, open: { front: 1, back: 0 }, eligible: pool }),
+        labels: ['Remove', 'To front'],
+      },
+      {
+        state: 'standing behind with the front full',
+        placements: { rin: { row: 'back', slot: 1 } },
+        view: crew({ back: [row()], size: 1, open: { front: 0, back: 2 }, eligible: pool }),
+        labels: ['Remove', 'To back'],
+      },
+      {
+        state: 'both rows full',
+        placements: {},
+        view: crew({ open: { front: 0, back: 0 }, eligible: pool }),
+        labels: ['Place'],
+      },
+    ];
+
+    /** Lower-cased words with the punctuation dropped, joined by single spaces — AXE's tokens. */
+    const words = (text: string | null | undefined): string =>
+      (text ?? '')
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter(Boolean)
+        .join(' ');
+
+    it.each(cases)(
+      'carries its visible label inside its accessible name: $state',
+      async ({ placements, view, labels }) => {
+        const { el } = await render((formations) => {
+          formations.placements = placements;
+          formations.view.set(view);
+        });
+
+        const controls = [
+          ...el.querySelectorAll<HTMLButtonElement>('.slot__remove, .roster__toggle'),
+        ].map((button) => ({
+          label: button.querySelector('[aria-hidden="true"]')?.textContent?.trim(),
+          name:
+            button.getAttribute('aria-label') ??
+            button.querySelector('.visually-hidden')?.textContent,
+        }));
+
+        expect(controls.map((control) => control.label)).toEqual(labels);
+        for (const { label, name } of controls) {
+          expect(` ${words(name)} `).toContain(` ${words(label)} `);
+        }
+      },
+    );
+  });
+
   describe('the pool', () => {
     it('spells the action and the character into the control’s accessible name', async () => {
       // The visible label ("To front") repeats down the whole list, so it cannot be the accessible
@@ -413,9 +485,7 @@ describe('FormationView', () => {
       const { el } = await render();
 
       const button = el.querySelector('.roster__toggle');
-      expect(button?.querySelector('.visually-hidden')?.textContent).toBe(
-        'Place Rin in the front row',
-      );
+      expect(button?.querySelector('.visually-hidden')?.textContent).toBe('Add Rin to front row');
     });
 
     it('offers the back row once the front is full', async () => {
