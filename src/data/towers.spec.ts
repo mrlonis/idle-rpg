@@ -630,7 +630,7 @@ describe('the counter-faction bias', () => {
     // biased toward a faction with one block would be the same fight a hundred times.
     for (const tower of towers) {
       const counters = new Set(countersOf(tower.faction));
-      const blocks = ENEMIES.filter((enemy) => counters.has(enemy.faction as string)).length;
+      const blocks = ENEMIES.filter((enemy) => counters.has(enemy.faction)).length;
 
       expect(blocks, `${tower.id} counter blocks`).toBeGreaterThanOrEqual(4);
     }

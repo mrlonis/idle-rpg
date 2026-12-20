@@ -19,8 +19,8 @@ import {
   expeditionLump,
   type ExpeditionMapData,
   expeditionMapOpen,
-  expeditionRecordFor,
   type ExpeditionRecord,
+  expeditionRecordFor,
   type ExpeditionRun,
   expeditionsCompleted,
   expeditionStaminaLeft,
@@ -194,7 +194,7 @@ export class ExpeditionService {
   /** The attempt in flight on `mapId`, or `null` — including when the attempt is elsewhere. */
   runOn(mapId: string): ExpeditionRun | null {
     const run = this.run();
-    return run !== null && run.mapId === mapId ? run : null;
+    return run?.mapId === mapId ? run : null;
   }
 
   /** Where the attempt on `mapId` stands, or `null` when there is none. */
